@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -226,40 +227,40 @@ class IndexProcTest {
             MediaFile directory = new MediaFile(82, "pathString", 0, "format", "DIRECTORY", 256, 60,
                     9999, "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
-            proc.addChild(parent, directory);
+            proc.addChild(parent, "pid", directory);
             assertEquals(1, parent.getCount());
             assertEquals(1, parent.getContainers().size());
             assertEquals(0, parent.getItems().size());
-            verify(factory, times(1)).toArtist(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toChildArtist(anyString(), any(MediaFile.class), anyInt());
 
             MediaFile album = new MediaFile(82, "pathString", 0, "format", "ALBUM", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             parent = new DIDLContent();
             clearInvocations(factory);
-            proc.addChild(parent, album);
+            proc.addChild(parent, "pid", album);
             assertEquals(1, parent.getCount());
             assertEquals(1, parent.getContainers().size());
             assertEquals(0, parent.getItems().size());
-            verify(factory, times(1)).toAlbum(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toChildAlbum(anyString(), any(MediaFile.class), anyInt());
 
             MediaFile song = new MediaFile(82, "pathString", 0, "format", "MUSIC", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             parent = new DIDLContent();
             clearInvocations(factory);
-            proc.addChild(parent, song);
+            proc.addChild(parent, "pid", song);
             assertEquals(1, parent.getCount());
             assertEquals(0, parent.getContainers().size());
             assertEquals(1, parent.getItems().size());
-            verify(factory, times(1)).toMusicTrack(any(MediaFile.class));
+            verify(factory, times(1)).toMusicTrack(anyString(), any(MediaFile.class));
 
             MediaFile video = new MediaFile(82, "pathString", 0, "format", "VIDEO", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             parent = new DIDLContent();
             clearInvocations(factory);
-            proc.addChild(parent, video);
+            proc.addChild(parent, "pid", video);
             assertEquals(0, parent.getCount());
             assertEquals(0, parent.getContainers().size());
             assertEquals(0, parent.getItems().size());
@@ -270,7 +271,7 @@ class IndexProcTest {
                     "composer", "reading", "#", "comment");
             parent = new DIDLContent();
             clearInvocations(factory);
-            proc.addChild(parent, book);
+            proc.addChild(parent, "pid", book);
             assertEquals(0, parent.getCount());
             assertEquals(0, parent.getContainers().size());
             assertEquals(0, parent.getItems().size());
@@ -281,7 +282,7 @@ class IndexProcTest {
                     "composer", "reading", "#", "comment");
             parent = new DIDLContent();
             clearInvocations(factory);
-            proc.addChild(parent, podcast);
+            proc.addChild(parent, "pid", podcast);
             assertEquals(0, parent.getCount());
             assertEquals(0, parent.getContainers().size());
             assertEquals(0, parent.getItems().size());

@@ -293,7 +293,7 @@ public class AlbumId3ByFolderYearProcTest extends AbstractNeedsScan {
             .getChildren(folderOrFYear, 0, Integer.MAX_VALUE);
         assertEquals(3, fYearOrFYAlbums.size());
         DIDLContent content = new DIDLContent();
-        proc.addChild(content, fYearOrFYAlbums.get(0));
+        proc.addChild(content, "aibfy", fYearOrFYAlbums.get(0));
         assertEquals(1, content.getCount());
         container = content.getFirstContainer();
         assertEquals("aibfy/fy:1;TEN_YEARS,1990", container.getId());
@@ -318,7 +318,7 @@ public class AlbumId3ByFolderYearProcTest extends AbstractNeedsScan {
         FYearOrFYAlbum fYearOrFYAlbum = fYearOrFYAlbums.get(0);
         assertTrue(fYearOrFYAlbum.isFolderYearAlbum());
         content = new DIDLContent();
-        proc.addChild(content, fYearOrFYAlbum);
+        proc.addChild(content, "aibfy", fYearOrFYAlbum);
 
         assertEquals(1, content.getCount());
         container = content.getFirstContainer();
@@ -349,7 +349,7 @@ public class AlbumId3ByFolderYearProcTest extends AbstractNeedsScan {
             .getChildren(folderOrFYear, 0, Integer.MAX_VALUE);
         assertEquals(3, fYearOrFYAlbums.size());
         DIDLContent content = new DIDLContent();
-        proc.addChild(content, fYearOrFYAlbums.get(0));
+        proc.addChild(content, "pid", fYearOrFYAlbums.get(0));
         assertEquals(1, content.getCount());
         container = content.getFirstContainer();
         assertEquals("aibfy/fy:1;TEN_YEARS,1990", container.getId());
@@ -375,7 +375,7 @@ public class AlbumId3ByFolderYearProcTest extends AbstractNeedsScan {
         FYearOrFYAlbum fYearOrFYAlbum = fYearOrFYAlbums.get(0);
         assertTrue(fYearOrFYAlbum.isFolderYearAlbum());
         content = new DIDLContent();
-        proc.addChild(content, fYearOrFYAlbum);
+        proc.addChild(content, "pid", fYearOrFYAlbum);
         assertEquals(1, content.getCount());
         container = content.getFirstContainer();
         assertEquals("aibfy/fya:1;yae:3;TEN_YEARS,1990", container.getId());

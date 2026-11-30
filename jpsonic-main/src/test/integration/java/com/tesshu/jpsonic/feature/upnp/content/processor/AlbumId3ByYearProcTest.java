@@ -101,7 +101,7 @@ public class AlbumId3ByYearProcTest extends AbstractNeedsScan {
                 "album title", "comment", 10);
 
         DIDLContent content = new DIDLContent();
-        proc.addChild(content, entry);
+        proc.addChild(content, "pid", entry);
 
         assertEquals(1, content.getCount());
         Container container = content.getFirstContainer();
@@ -203,7 +203,7 @@ public class AlbumId3ByYearProcTest extends AbstractNeedsScan {
             assertEquals(1, containers.size());
 
             Container container = containers.get(0);
-            assertEquals("aiby", container.getParentID());
+            assertEquals("TEN_YEARS,1990", container.getParentID());
             assertEquals("aiby/yae:3;TEN_YEARS,1990", container.getId());
             assertEquals("_ID3_ALBUM_ Sackcloth 'n' Ashes", container.getTitle());
             assertEquals(3, container.getChildCount());

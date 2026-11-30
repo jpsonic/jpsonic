@@ -212,7 +212,7 @@ class RootProcTest extends AbstractNeedsScan {
         assertEquals(0, parent.getContainers().size());
 
         MenuItem subMenuItem = menuItemManager.requireMenuItem(MenuItemId.MEDIA_FILE);
-        proc.addChild(parent, subMenuItem);
+        proc.addChild(parent, "pid", subMenuItem);
         assertEquals(0, parent.getItems().size());
         assertEquals(1, parent.getContainers().size());
     }
