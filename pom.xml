@@ -27,8 +27,8 @@
     <versions.airsonic-taglibs>1.0.0</versions.airsonic-taglibs>
     <versions.chameleon>1.2.1-RELEASE</versions.chameleon>
 
-    <versions.checkstyle>14.4.0</versions.checkstyle>
-    <versions.pmd>7.29.0</versions.pmd>
+    <versions.checkstyle>14.5.0</versions.checkstyle>
+    <versions.pmd>7.30.0</versions.pmd>
     <versions.spotbugs>4.10.5</versions.spotbugs>
   </properties>
 
@@ -37,7 +37,7 @@
       <dependency>
         <groupId>com.tesshu.jpsonic</groupId>
         <artifactId>jpsonic-dependencies</artifactId>
-        <version>115.1.4</version>
+        <version>115.2.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -340,7 +340,7 @@
         <plugin>
           <groupId>com.diffplug.spotless</groupId>
           <artifactId>spotless-maven-plugin</artifactId>
-          <version>3.11.0</version>
+          <version>3.12.0</version>
           <configuration>
             <lineEndings>UNIX</lineEndings>
             <java>
@@ -471,7 +471,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>versions-maven-plugin</artifactId>
-        <version>2.25.1</version>
+        <version>2.25.3</version>
         <configuration>
           <rulesUri>file:///${main.basedir}/versions-ignored.xml</rulesUri>
         </configuration>
