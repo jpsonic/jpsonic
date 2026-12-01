@@ -434,7 +434,7 @@ jobs:
       - name: Download package
         uses: actions/download-artifact@v8
         with:
-          name: jpsonic-jetty-embedded-for-jdk24-${{ steps.date.outputs.current }}
+          name: jpsonic-jetty-embedded-for-jdk25-${{ steps.date.outputs.current }}
       - name: Prepare Maven m2-Cache And Settings
         uses:
           ./.github/actions/maven-prepare
@@ -453,7 +453,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=${{ env.DOCKER_TAG }}-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -470,7 +470,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -481,7 +481,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+\.(alpha|beta)\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar

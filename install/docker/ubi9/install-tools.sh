@@ -1,6 +1,8 @@
 #!/bin/bash
 # @param TARGET_ARCH amd64 or arm64
 
+set -e
+
 TARGET_ARCH="$@"
 
 # Install noto-cjk
