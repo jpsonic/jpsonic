@@ -1,4 +1,4 @@
-FROM eclipse-temurin:24-jdk-ubi9-minimal
+FROM registry.access.redhat.com/ubi9/openjdk-25:latest
 
 LABEL description="Jpsonic is a free, web-based media streamer, providing ubiquitious access to your music." \
       url="https://github.com/jpsonic/jpsonic"
@@ -28,11 +28,15 @@ ENV JPSONIC_DIR=/jpsonic \
     JAVA_OPTS="-Xms512m -Xmx512m -XX:+UseG1GC -XX:MaxGCPauseMillis=500"
 
 WORKDIR $JPSONIC_DIR
+USER 0
 
 RUN microdnf install --disableplugin=subscription-manager --setopt=install_weak_deps=0 -y \
     xz \
     unzip \
     findutils \
+    wget \
+    util-linux \
+	fontconfig \
     && microdnf clean all \
     && rm -rf /var/lib/dnf
 

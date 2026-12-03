@@ -26,12 +26,15 @@ import java.util.List;
 
 import com.tesshu.jpsonic.domain.model.Album;
 import com.tesshu.jpsonic.domain.model.Artist;
+import com.tesshu.jpsonic.domain.model.MediaFile;
 import com.tesshu.jpsonic.domain.model.MediaFile.Type;
 import com.tesshu.jpsonic.domain.model.MusicFolder;
+import com.tesshu.jpsonic.domain.model.summary.YearAlbumEntry;
 import com.tesshu.jpsonic.domain.policy.RuntimeOrderPolicy.AlbumSortOrder;
 import com.tesshu.jpsonic.domain.provider.master.GenreMasterProvider;
+import com.tesshu.jpsonic.domain.provider.master.YearGroup;
 import com.tesshu.jpsonic.domain.provider.resource.AlbumProvider;
-import com.tesshu.jpsonic.infrastructure.scanner.MediaSearchProvider;
+import com.tesshu.jpsonic.infrastructure.scanner.IndexedRandomizer;
 import com.tesshu.jpsonic.persistence.api.repository.AlbumDao;
 import com.tesshu.jpsonic.persistence.api.repository.MediaFileDao;
 import org.springframework.stereotype.Component;
@@ -39,23 +42,32 @@ import org.springframework.stereotype.Component;
 @Component
 class AlbumProviderAdapter implements AlbumProvider {
 
-    private final AlbumDao albumDao;
-    private final MediaSearchProvider deligate;
     private final GenreMasterProvider genreMasterProvider;
+    private final IndexedRandomizer indexedRandomizer;
+    private final ResourceCacheResolver cacheResolver;
+    private final AlbumDao albumDao;
     private final MediaFileDao mediaFileDao;
 
-    AlbumProviderAdapter(AlbumDao albumDao, MediaSearchProvider deligate,
-            GenreMasterProvider genreMasterProvider, MediaFileDao mediaFileDao) {
+    AlbumProviderAdapter(GenreMasterProvider genreMasterProvider, IndexedRandomizer randomizer,
+            ResourceCacheResolver cacheResolver, AlbumDao albumDao, MediaFileDao mediaFileDao) {
         super();
-        this.albumDao = albumDao;
-        this.deligate = deligate;
         this.genreMasterProvider = genreMasterProvider;
+        this.indexedRandomizer = randomizer;
+        this.cacheResolver = cacheResolver;
+        this.albumDao = albumDao;
         this.mediaFileDao = mediaFileDao;
     }
 
     @Override
     public int countAlbums(List<MusicFolder> folders) {
         return albumDao.countAlbums(folders);
+    }
+
+    @Override
+    public int countChildren(List<MusicFolder> folders, YearGroup yearGroup, String artistName,
+            String albumName) {
+        return albumDao
+            .countChldren(folders, yearGroup, artistName, albumName, MediaFile.Type.MUSIC);
     }
 
     @Override
@@ -87,9 +99,23 @@ class AlbumProviderAdapter implements AlbumProvider {
     }
 
     @Override
+    public List<YearAlbumEntry> findAlbumsByYearGroup(List<MusicFolder> musicFolders,
+            YearGroup yearGroup, long offset, long count) {
+        return cacheResolver
+            .findAlbumsByYearGroup(musicFolders, yearGroup, albumDao::findYearAlbumEntrys,
+                    albumDao::getYearAlbumEntry, offset, count);
+    }
+
+    @Override
     public List<Album> findChildren(List<MusicFolder> folders, Artist parent, AlbumSortOrder order,
             long offset, long count) {
         return albumDao.findAlbums(folders, parent, order, offset, count);
+    }
+
+    @Override
+    public List<Album> findLegacyAlbumsByYearGroup(List<MusicFolder> folders, YearGroup yearGroup,
+            long offset, long count) {
+        return albumDao.findLegacyAlbumsByYearGroup(folders, yearGroup, offset, count);
     }
 
     @Override
@@ -100,15 +126,15 @@ class AlbumProviderAdapter implements AlbumProvider {
     @Override
     public List<Album> findRandomAlbums(List<MusicFolder> musicFolders, long offset, long count,
             int cacheMax) {
-        return deligate.getRandomAlbumsId3(musicFolders, offset, count, cacheMax);
+        return indexedRandomizer
+            .findRandomAlbums(musicFolders, offset, count, cacheMax, albumDao::findAlbum);
     }
 
     @Override
     public Album requireAlbum(int id) {
-        Album album = albumDao.getDomainAlbum(id);
-        if (album == null) {
-            throw new IllegalArgumentException("The specified Album cannot be found.");
-        }
-        return album;
+        return albumDao
+            .findAlbum(id)
+            .orElseThrow(
+                    () -> new IllegalArgumentException("The specified Album cannot be found."));
     }
 }

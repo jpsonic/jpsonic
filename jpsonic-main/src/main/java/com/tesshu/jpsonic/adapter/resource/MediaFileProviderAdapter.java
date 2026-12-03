@@ -32,13 +32,13 @@ import com.tesshu.jpsonic.domain.model.Album;
 import com.tesshu.jpsonic.domain.model.Artist;
 import com.tesshu.jpsonic.domain.model.IndexWithCount;
 import com.tesshu.jpsonic.domain.model.MediaFile;
-import com.tesshu.jpsonic.domain.model.MediaFile.Type;
 import com.tesshu.jpsonic.domain.model.MusicFolder;
 import com.tesshu.jpsonic.domain.model.MusicIndex;
 import com.tesshu.jpsonic.domain.policy.RuntimeOrderPolicy;
 import com.tesshu.jpsonic.domain.provider.master.GenreMasterProvider;
+import com.tesshu.jpsonic.domain.provider.master.YearGroup;
 import com.tesshu.jpsonic.domain.provider.resource.MediaFileProvider;
-import com.tesshu.jpsonic.infrastructure.scanner.MediaSearchProvider;
+import com.tesshu.jpsonic.infrastructure.scanner.IndexedRandomizer;
 import com.tesshu.jpsonic.infrastructure.settings.SKeys;
 import com.tesshu.jpsonic.infrastructure.settings.SettingsFacade;
 import com.tesshu.jpsonic.persistence.api.repository.MediaFileDao;
@@ -50,15 +50,17 @@ class MediaFileProviderAdapter implements MediaFileProvider {
 
     private final SettingsFacade settingsFacade;
     private final MediaFileDao mediaFileDao;
-    @Deprecated
-    private final MediaSearchProvider deligate;
+    private final RandomizerAdapter randomizerAdapter;
+    private final IndexedRandomizer indexedRandomizer;
     private final GenreMasterProvider genreMasterProvider;
 
     MediaFileProviderAdapter(SettingsFacade settingsFacade, MediaFileDao mediaFileDao,
-            MediaSearchProvider mediaSearchProvider, GenreMasterProvider genreMasterProvider) {
+            RandomizerAdapter randomizerAdapter, IndexedRandomizer indexedRandomizer,
+            GenreMasterProvider genreMasterProvider) {
         this.settingsFacade = settingsFacade;
         this.mediaFileDao = mediaFileDao;
-        this.deligate = mediaSearchProvider;
+        this.randomizerAdapter = randomizerAdapter;
+        this.indexedRandomizer = indexedRandomizer;
         this.genreMasterProvider = genreMasterProvider;
     }
 
@@ -110,9 +112,16 @@ class MediaFileProviderAdapter implements MediaFileProvider {
     }
 
     @Override
+    public List<MediaFile> findByYearGroup(List<MusicFolder> folders, YearGroup yearGroup,
+            long offset, long count, MediaFile.Type... types) {
+        return mediaFileDao.findByYearGroup(folders, yearGroup, offset, count, types);
+    }
+
+    @Override
     public List<MediaFile> findChildren(List<MusicFolder> folders, Album album, long offset,
             long count, MediaFile.Type... excludes) {
-        return mediaFileDao.findChildren(folders, album, offset, count, excludes);
+        return mediaFileDao
+            .findChildren(folders, album.artist().get(), album.name(), offset, count, excludes);
     }
 
     @Override
@@ -129,11 +138,17 @@ class MediaFileProviderAdapter implements MediaFileProvider {
 
     @Override
     public List<MediaFile> findChildren(List<MusicFolder> folders, String genres, Album album,
-            long offset, long count, Type... types) {
+            long offset, long count, MediaFile.Type... types) {
         return mediaFileDao
             .findChildren(folders,
                     genreMasterProvider.findPreAnalyzedGenres(Arrays.asList(genres), true), album,
                     offset, count, types);
+    }
+
+    @Override
+    public List<MediaFile> findChildren(List<MusicFolder> folders, YearGroup yearGroup, Album album,
+            long offset, long count, MediaFile.Type... types) {
+        return mediaFileDao.findChildren(folders, yearGroup, album, offset, count, types);
     }
 
     @Override
@@ -160,6 +175,11 @@ class MediaFileProviderAdapter implements MediaFileProvider {
     }
 
     @Override
+    public Optional<MediaFile> findMediaFile(int id) {
+        return Optional.ofNullable(mediaFileDao.getDomainMediaFile(id));
+    }
+
+    @Override
     public Optional<MediaFile> findMediaFile(Path path) {
         return Optional.ofNullable(mediaFileDao.getDomainMediaFile(path));
     }
@@ -172,13 +192,22 @@ class MediaFileProviderAdapter implements MediaFileProvider {
     @Override
     public List<MediaFile> findRandomSongs(List<MusicFolder> musicFolders, long offset, long count,
             int cacheMax, String... genres) {
-        return deligate.getRandomSongs(musicFolders, offset, count, cacheMax, genres);
+        return indexedRandomizer
+            .findRandomSongs(musicFolders, offset, count, cacheMax, this::findMediaFile, genres);
+    }
+
+    @Override
+    public List<MediaFile> findRandomSongs(List<MusicFolder> musicFolders, long offset, long count,
+            int cacheMax, YearGroup yearGroup) {
+        return indexedRandomizer
+            .findRandomSongs(musicFolders, offset, count, cacheMax, yearGroup, this::findMediaFile);
     }
 
     @Override
     public List<MediaFile> findRandomSongsByArtist(List<MusicFolder> musicFolders, Artist artist,
             long offset, long count, int cacheMax) {
-        return deligate.getRandomSongsByArtist(musicFolders, artist, offset, count, cacheMax);
+        return randomizerAdapter
+            .findRandomSongsByArtist(musicFolders, artist, offset, count, cacheMax);
     }
 
     @Override
@@ -214,7 +243,7 @@ class MediaFileProviderAdapter implements MediaFileProvider {
 
     @Override
     public List<MediaFile> findSongsByGenres(List<MusicFolder> folders, String genres, long offset,
-            long count, Type... types) {
+            long count, MediaFile.Type... types) {
         List<String> preAnalyzedGenres = genreMasterProvider
             .findPreAnalyzedGenres(List.of(genres), true);
         return mediaFileDao.getSongsByGenres(folders, preAnalyzedGenres, offset, count, types);

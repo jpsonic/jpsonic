@@ -28,9 +28,17 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.tesshu.jpsonic.domain.model.Artist;
+import com.tesshu.jpsonic.domain.model.MediaFile;
+import com.tesshu.jpsonic.domain.model.summary.YearAlbumEntry;
 import com.tesshu.jpsonic.domain.policy.RuntimeOrderPolicy.AlbumSortOrder;
+import com.tesshu.jpsonic.domain.provider.master.YearGroup;
+import com.tesshu.jpsonic.domain.provider.master.YearInterval;
+import com.tesshu.jpsonic.domain.provider.master.YearMasterCriteria.YearMasterSort;
+import com.tesshu.jpsonic.domain.provider.master.YearsEntry;
 import com.tesshu.jpsonic.infrastructure.collection.util.LegacyMap;
 import com.tesshu.jpsonic.persistence.api.entity.Album;
 import com.tesshu.jpsonic.persistence.api.entity.MediaFile.MediaType;
@@ -41,6 +49,7 @@ import com.tesshu.jpsonic.persistence.dialect.DialectAlbumDao;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.SingleColumnRowMapper;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -503,6 +512,10 @@ public class AlbumDao {
                 """, domainRowMapper, id);
     }
 
+    public Optional<com.tesshu.jpsonic.domain.model.Album> findAlbum(int id) {
+        return Optional.ofNullable(getDomainAlbum(id));
+    }
+
     public List<com.tesshu.jpsonic.domain.model.Album> findAlbums(
             List<com.tesshu.jpsonic.domain.model.MusicFolder> folders, List<String> genres,
             AlbumSortOrder order, long offset, long count) {
@@ -537,5 +550,253 @@ public class AlbumDao {
         };
 
         return template.namedQuery(query, domainRowMapper, args);
+    }
+
+    // ############################################################################
+    // Jpsonic domain (Year)
+
+    private RowMapper<YearAlbumEntry> yearAlbumEntryRowMapper(YearGroup yearGroup) {
+        return (rs, num) -> new YearAlbumEntry(yearGroup, // yearGroup,
+                rs.getInt(1), // albumId
+                rs.getString(2), // artistName
+                rs.getString(3), // albumName
+                rs.getString(4), // comment
+                rs.getInt(5)); // childCount
+    }
+
+    public Optional<YearAlbumEntry> getYearAlbumEntry(int id, YearGroup yearGroup) {
+
+        // spotless:off
+        Map<String, Object> args = Map.of(
+                "id", id,
+                "yearFrom", yearGroup.value(),
+                "yearTo", yearGroup.value() + yearGroup.interval().years() - 1,
+                "type", MediaFile.Type.MUSIC.name());
+        // spotless:on
+
+        String whereQuery = switch (yearGroup.interval()) {
+        case UNDEFINED -> """
+                and mf."YEAR" is null
+                """;
+        case YEAR -> """
+                and mf."YEAR" = :yearFrom
+                """;
+        case FIVE_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        case TEN_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        };
+
+        return Optional.ofNullable(template.namedQueryOne("""
+                select a.id, a.artist, a.name, a.comment,
+                    (select count(*)
+                     from media_file mf
+                     where mf.album = a.name
+                         and mf.album_artist = a.artist
+                         and mf.type = :type
+                         %s) as child_count
+                from album a
+                where a.id = :id
+                """.formatted(whereQuery), yearAlbumEntryRowMapper(yearGroup), args));
+    }
+
+    public List<Integer> findYearAlbumEntrys(
+            List<com.tesshu.jpsonic.domain.model.MusicFolder> folders, YearGroup yearGroup) {
+        if (folders.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // spotless:off
+        Map<String, Object> args = Map.of(
+                "folders", folders.stream().map(com.tesshu.jpsonic.domain.model.MusicFolder::id).toList(),
+                "yearFrom", yearGroup.value(),
+                "yearTo", yearGroup.value() + yearGroup.interval().years() - 1,
+                "type", MediaFile.Type.MUSIC.name());
+        // spotless:on
+
+        String whereQuery = switch (yearGroup.interval()) {
+        case UNDEFINED -> """
+                and mf."YEAR" is null
+                """;
+        case YEAR -> """
+                and mf."YEAR" = :yearFrom
+                """;
+        case FIVE_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        case TEN_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        };
+
+        return template.namedQuery("""
+                select a.id
+                from album a
+                where a.folder_id in (:folders)
+                    and exists (
+                        select 1
+                        from media_file mf
+                        where mf.album = a.name
+                            and mf.album_artist = a.artist
+                            and mf.type = :type
+                            %s
+                    )
+                order by a.album_order
+                """.formatted(whereQuery), new SingleColumnRowMapper<>(Integer.class), args);
+    }
+
+    public int countChldren(List<com.tesshu.jpsonic.domain.model.MusicFolder> folders,
+            YearGroup yearGroup, String artistName, String albumName, MediaFile.Type... types) {
+        if (folders.isEmpty()) {
+            return 0;
+        }
+
+        // spotless:off
+        Map<String, Object> args = Map.of(
+                "folders", folders.stream().map(com.tesshu.jpsonic.domain.model.MusicFolder::id).toList(),
+                "yearFrom", yearGroup.value(),
+                "yearTo", yearGroup.value() + yearGroup.interval().years() - 1,
+                "artist", artistName,
+                "album", albumName,
+                "types", Stream.of(types).map(MediaFile.Type::name).toList());
+        // spotless:on
+
+        String whereQuery = switch (yearGroup.interval()) {
+        case UNDEFINED -> """
+                and mf."YEAR" is null
+                """;
+        case YEAR -> """
+                and mf."YEAR" = :yearFrom
+                """;
+        case FIVE_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        case TEN_YEARS -> """
+                and mf."YEAR" between :yearFrom and :yearTo
+                """;
+        };
+
+        return template.namedQueryForInt("""
+                select count(*)
+                from album a
+                join media_file mf
+                    on a.name = mf.album
+                    and a.artist = mf.album_artist
+                where mf.type in (:types)
+                    and a.folder_id in (:folders)
+                    and a.name = :album
+                    and a.artist = :artist
+                    %s
+                """.formatted(whereQuery), 0, args);
+    }
+
+    public List<com.tesshu.jpsonic.domain.model.Album> findLegacyAlbumsByYearGroup(
+            List<com.tesshu.jpsonic.domain.model.MusicFolder> folders, YearGroup yearGroup,
+            long offset, long count) {
+        if (folders.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // spotless:off
+        Map<String, Object> args = Map
+            .of("folders",
+                    folders.stream().map(com.tesshu.jpsonic.domain.model.MusicFolder::id).toList(),
+                    "yearFrom", yearGroup.value(),
+                    "yearTo", yearGroup.value() + yearGroup.interval().years() - 1,
+                    "offset", offset,
+                    "count", count);
+        // spotless:on
+
+        String whereQuery = switch (yearGroup.interval()) {
+        case UNDEFINED -> """
+                and year is null
+                """;
+        case YEAR -> """
+                and year = :yearFrom
+                """;
+        case FIVE_YEARS -> """
+                and year between :yearFrom and :yearTo
+                """;
+        case TEN_YEARS -> """
+                and year between :yearFrom and :yearTo
+                """;
+        };
+
+        return template.namedQuery("select " + DOMAIN_COLUMNS_QUERY + """
+                from album
+                where album.folder_id in (:folders)
+                    %s
+                order by album_order
+                offset :offset limit :count
+                """.formatted(whereQuery), domainRowMapper, args);
+    }
+
+    private RowMapper<YearsEntry> yearsEntryMapper(YearInterval interval) {
+        return (rs, rowNum) -> {
+            int yearFrom = rs.getInt(1);
+            YearInterval groupInterval = yearFrom == 0 ? YearInterval.UNDEFINED : interval;
+            return new YearsEntry(new YearGroup(groupInterval, yearFrom), rs.getInt(2));
+        };
+    }
+
+    public List<YearsEntry> findLegacyAlbumYearsEntries(
+            List<com.tesshu.jpsonic.domain.model.MusicFolder> folders, YearInterval interval,
+            YearMasterSort sort, long offset, long count) {
+
+        // spotless:off
+        Map<String, Object> args = Map.of(
+                "folderIds", folders.stream().map(com.tesshu.jpsonic.domain.model.MusicFolder::id).toList(),
+                "interval", interval.years(),
+                "count", count,
+                "offset", offset);
+        // spotless:on
+
+        String orderQuery = switch (sort) {
+        case ASC -> """
+                order by
+                    case
+                        when year_from = 0 then 1
+                        else 0
+                    end,
+                    year_from
+                """;
+        case DESC -> """
+                    order by
+                        case
+                            when year_from = 0 then 1
+                            else 0
+                        end,
+                    year_from desc
+                """;
+        case FREQUENCY -> """
+                order by album_count desc,
+                    case
+                        when year_from = 0 then 1
+                        else 0
+                    end,
+                    year_from
+                """;
+        };
+
+        return template.namedQuery("""
+                select
+                    year_from,
+                    count(*) as album_count
+                from (
+                    select
+                        a.id,
+                        case
+                            when a."YEAR" is null then 0
+                            else cast(a."YEAR" / :interval as integer) * :interval
+                        end as year_from
+                    from album a
+                    where a.folder_id in (:folderIds)
+                ) albums
+                group by year_from
+                %s
+                offset :offset rows fetch next :count rows only
+                                """.formatted(orderQuery), yearsEntryMapper(interval), args);
     }
 }

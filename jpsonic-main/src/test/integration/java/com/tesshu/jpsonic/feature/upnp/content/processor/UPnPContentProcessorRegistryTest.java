@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 import com.tesshu.jpsonic.feature.upnp.content.ProcId;
 import com.tesshu.jpsonic.feature.upnp.content.SearchFilterProcessor;
 import com.tesshu.jpsonic.feature.upnp.content.SearchResultProcessor;
+import com.tesshu.jpsonic.feature.upnp.content.UPnPContentProcessor;
 import com.tesshu.jpsonic.feature.upnp.content.UPnPContentProcessorResolver;
 import com.tesshu.jpsonic.infrastructure.core.NeedsHome;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,13 @@ class UPnPContentProcessorRegistryTest {
         Stream
             .of(ProcId.values())
             .forEach(id -> assertNotNull(uPnPContentProcessorResolver.findProcessor(id)));
+        
+        UPnPContentProcessor<?, ?> proc = uPnPContentProcessorResolver
+            .findProcessor(ProcId.AUDIOBOOK_BY_GENRE);
+        
+        System.out.println(proc.getProcId());
+        System.out.println(proc.getProcTitle());
+        System.out.println(proc.createRootContainer());
     }
 
     @Test

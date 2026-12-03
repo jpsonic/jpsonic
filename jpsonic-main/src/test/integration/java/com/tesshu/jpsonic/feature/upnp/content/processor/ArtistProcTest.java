@@ -247,7 +247,7 @@ class ArtistProcTest extends AbstractNeedsScan {
         proc
             .getChildren(artist, 0, Integer.MAX_VALUE)
             .stream()
-            .forEach(album -> proc.addChild(content, album));
+            .forEach(album -> proc.addChild(content, "pid", album));
         assertEquals(31, content.getContainers().size());
     }
 

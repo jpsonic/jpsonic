@@ -73,7 +73,7 @@ class MenuItemManagerTest {
 
     @Test
     void testGetTopMenuItemCount() {
-        assertEquals(8, menuItemManager.countTopMenuItems(ViewType.UPNP));
+        assertEquals(9, menuItemManager.countTopMenuItems(ViewType.UPNP));
     }
 
     @Test
@@ -85,10 +85,11 @@ class MenuItemManagerTest {
         assertEquals("Album Artist", menuItems.get(1).name());
         assertEquals("Album", menuItems.get(2).name());
         assertEquals("Genre", menuItems.get(3).name());
-        assertEquals("Podcast", menuItems.get(4).name());
-        assertEquals("Playlists", menuItems.get(5).name());
-        assertEquals("Recently", menuItems.get(6).name());
-        assertEquals("Shuffle", menuItems.get(7).name());
+        assertEquals("Year", menuItems.get(4).name());
+        assertEquals("Podcast", menuItems.get(5).name());
+        assertEquals("Playlists", menuItems.get(6).name());
+        assertEquals("Recently", menuItems.get(7).name());
+        assertEquals("Shuffle", menuItems.get(8).name());
     }
 
     @Test
@@ -99,19 +100,21 @@ class MenuItemManagerTest {
         assertEquals("Album Artist", menuItems.get(1).getName());
         assertEquals("Album", menuItems.get(2).getName());
         assertEquals("Genre", menuItems.get(3).getName());
-        assertEquals("Podcast", menuItems.get(4).getName());
-        assertEquals("Playlists", menuItems.get(5).getName());
-        assertEquals("Recently", menuItems.get(6).getName());
-        assertEquals("Shuffle", menuItems.get(7).getName());
+        assertEquals("Year", menuItems.get(4).getName());
+        assertEquals("Podcast", menuItems.get(5).getName());
+        assertEquals("Playlists", menuItems.get(6).getName());
+        assertEquals("Recently", menuItems.get(7).getName());
+        assertEquals("Shuffle", menuItems.get(8).getName());
 
         assertEquals("Folder", menuItems.get(0).getDefaultName());
         assertEquals("Album Artist", menuItems.get(1).getDefaultName());
         assertEquals("Album", menuItems.get(2).getDefaultName());
         assertEquals("Genre", menuItems.get(3).getDefaultName());
-        assertEquals("Podcast", menuItems.get(4).getDefaultName());
-        assertEquals("Playlists", menuItems.get(5).getDefaultName());
-        assertEquals("Recently", menuItems.get(6).getDefaultName());
-        assertEquals("Shuffle", menuItems.get(7).getDefaultName());
+        assertEquals("Year", menuItems.get(4).getDefaultName());
+        assertEquals("Podcast", menuItems.get(5).getDefaultName());
+        assertEquals("Playlists", menuItems.get(6).getDefaultName());
+        assertEquals("Recently", menuItems.get(7).getDefaultName());
+        assertEquals("Shuffle", menuItems.get(8).getDefaultName());
     }
 
     @Test
@@ -149,6 +152,15 @@ class MenuItemManagerTest {
         assertEquals("Subsonic Style", menuItems.get(5).name());
 
         menuItems = menuItemManager
+            .findChildlen(ViewType.UPNP, MenuItemId.YEAR, false, 0, Integer.MAX_VALUE);
+        assertEquals(5, menuItems.size());
+        assertEquals("By Album", menuItems.get(0).name());
+        assertEquals("By Folder&Album", menuItems.get(1).name());
+        assertEquals("By Music", menuItems.get(2).name());
+        assertEquals("By Folder&Music", menuItems.get(3).name());
+        assertEquals("Subsonic Style", menuItems.get(4).name());
+
+        menuItems = menuItemManager
             .findChildlen(ViewType.UPNP, MenuItemId.PODCAST, false, 0, Integer.MAX_VALUE);
         assertEquals(1, menuItems.size());
         assertEquals("Channels List", menuItems.get(0).name());
@@ -168,13 +180,15 @@ class MenuItemManagerTest {
 
         menuItems = menuItemManager
             .findChildlen(ViewType.UPNP, MenuItemId.SHUFFLE, false, 0, Integer.MAX_VALUE);
-        assertEquals(6, menuItems.size());
+        assertEquals(8, menuItems.size());
         assertEquals("Music", menuItems.get(0).name());
         assertEquals("Music By Artist", menuItems.get(1).name());
         assertEquals("Music By Folder&Artist", menuItems.get(2).name());
         assertEquals("Music By Genre", menuItems.get(3).name());
         assertEquals("Music By Folder&Genre", menuItems.get(4).name());
-        assertEquals("Album", menuItems.get(5).name());
+        assertEquals("Music By Year", menuItems.get(5).name());
+        assertEquals("Music By Folder&Year", menuItems.get(6).name());
+        assertEquals("Album", menuItems.get(7).name());
     }
 
     @Nested
@@ -291,10 +305,11 @@ class MenuItemManagerTest {
             assertEquals(MenuItemId.ARTIST, topMenuItems.get(1).getId());
             assertEquals(MenuItemId.ALBUM, topMenuItems.get(2).getId());
             assertEquals(MenuItemId.GENRE, topMenuItems.get(3).getId());
-            assertEquals(MenuItemId.PODCAST, topMenuItems.get(4).getId());
-            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(5).getId());
-            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(6).getId());
-            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.YEAR, topMenuItems.get(4).getId());
+            assertEquals(MenuItemId.PODCAST, topMenuItems.get(5).getId());
+            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(6).getId());
+            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(8).getId());
 
             menuItemManager.updateMenuItemOrder(ViewType.UPNP, MenuItemId.ARTIST.value());
 
@@ -303,10 +318,11 @@ class MenuItemManagerTest {
             assertEquals(MenuItemId.FOLDER, topMenuItems.get(1).getId());
             assertEquals(MenuItemId.ALBUM, topMenuItems.get(2).getId());
             assertEquals(MenuItemId.GENRE, topMenuItems.get(3).getId());
-            assertEquals(MenuItemId.PODCAST, topMenuItems.get(4).getId());
-            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(5).getId());
-            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(6).getId());
-            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.YEAR, topMenuItems.get(4).getId());
+            assertEquals(MenuItemId.PODCAST, topMenuItems.get(5).getId());
+            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(6).getId());
+            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(8).getId());
 
             menuItemManager.resetMenuItem(ViewType.UPNP, MenuItemManager.ResetMode.TOP_MENU);
         }
@@ -319,10 +335,11 @@ class MenuItemManagerTest {
             assertEquals(MenuItemId.ARTIST, topMenuItems.get(1).getId());
             assertEquals(MenuItemId.ALBUM, topMenuItems.get(2).getId());
             assertEquals(MenuItemId.GENRE, topMenuItems.get(3).getId());
-            assertEquals(MenuItemId.PODCAST, topMenuItems.get(4).getId());
-            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(5).getId());
-            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(6).getId());
-            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.YEAR, topMenuItems.get(4).getId());
+            assertEquals(MenuItemId.PODCAST, topMenuItems.get(5).getId());
+            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(6).getId());
+            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(8).getId());
 
             menuItemManager.updateMenuItemOrder(ViewType.UPNP, MenuItemId.FOLDER.value());
 
@@ -331,10 +348,11 @@ class MenuItemManagerTest {
             assertEquals(MenuItemId.ARTIST, topMenuItems.get(1).getId());
             assertEquals(MenuItemId.ALBUM, topMenuItems.get(2).getId());
             assertEquals(MenuItemId.GENRE, topMenuItems.get(3).getId());
-            assertEquals(MenuItemId.PODCAST, topMenuItems.get(4).getId());
-            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(5).getId());
-            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(6).getId());
-            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.YEAR, topMenuItems.get(4).getId());
+            assertEquals(MenuItemId.PODCAST, topMenuItems.get(5).getId());
+            assertEquals(MenuItemId.PLAYLISTS, topMenuItems.get(6).getId());
+            assertEquals(MenuItemId.RECENTLY, topMenuItems.get(7).getId());
+            assertEquals(MenuItemId.SHUFFLE, topMenuItems.get(8).getId());
         }
     }
 
@@ -351,29 +369,46 @@ class MenuItemManagerTest {
             assertEquals(MenuItemId.ALBUM_ID3_BY_FOLDER, subMenuItems.get(7).getId());
             assertEquals(MenuItemId.ALBUM_FILE_STRUCTURE, subMenuItems.get(8).getId());
             assertEquals(MenuItemId.ALBUM_FILE_STRUCTURE_BY_FOLDER, subMenuItems.get(9).getId());
+
             assertEquals(MenuItemId.ALBUM_ID3_BY_GENRE, subMenuItems.get(10).getId());
             assertEquals(MenuItemId.ALBUM_ID3_BY_FOLDER_GENRE, subMenuItems.get(11).getId());
             assertEquals(MenuItemId.SONG_BY_GENRE, subMenuItems.get(12).getId());
             assertEquals(MenuItemId.SONG_BY_FOLDER_GENRE, subMenuItems.get(13).getId());
             assertEquals(MenuItemId.AUDIOBOOK_BY_GENRE, subMenuItems.get(14).getId());
             assertEquals(MenuItemId.ALBUM_BY_GENRE, subMenuItems.get(15).getId());
-            assertEquals(MenuItemId.PODCAST_DEFALT, subMenuItems.get(16).getId());
-            assertEquals(MenuItemId.PLAYLISTS_DEFALT, subMenuItems.get(17).getId());
-            assertEquals(MenuItemId.RECENTLY_ADDED_ALBUM, subMenuItems.get(18).getId());
-            assertEquals(MenuItemId.RECENTLY_ADDED_ALBUM_BY_FOLDER, subMenuItems.get(19).getId());
-            assertEquals(MenuItemId.RECENTLY_TAGGED_ALBUM, subMenuItems.get(20).getId());
-            assertEquals(MenuItemId.RECENTLY_TAGGED_ALBUM_BY_FOLDER, subMenuItems.get(21).getId());
-            assertEquals(MenuItemId.RANDOM_SONG, subMenuItems.get(22).getId());
-            assertEquals(MenuItemId.RANDOM_SONG_BY_ARTIST, subMenuItems.get(23).getId());
-            assertEquals(MenuItemId.RANDOM_SONG_BY_FOLDER_ARTIST, subMenuItems.get(24).getId());
-            assertEquals(MenuItemId.RANDOM_SONG_BY_GENRE, subMenuItems.get(25).getId());
-            assertEquals(MenuItemId.RANDOM_SONG_BY_FOLDER_GENRE, subMenuItems.get(26).getId());
-            assertEquals(MenuItemId.RANDOM_ALBUM, subMenuItems.get(27).getId());
+
+            assertEquals(MenuItemId.ALBUM_ID3_BY_YEAR, subMenuItems.get(16).getId());
+            assertEquals(MenuItemId.ALBUM_ID3_BY_FOLDER_YEAR, subMenuItems.get(17).getId());
+            assertEquals(MenuItemId.SONG_BY_YEAR, subMenuItems.get(18).getId());
+            assertEquals(MenuItemId.SONG_BY_FOLDER_YEAR, subMenuItems.get(19).getId());
+            assertEquals(MenuItemId.LEGACY_ALBUM_ID3_BY_YEAR, subMenuItems.get(20).getId());
+
+            assertEquals(MenuItemId.PODCAST_DEFALT, subMenuItems.get(21).getId());
+            assertEquals(MenuItemId.PLAYLISTS_DEFALT, subMenuItems.get(22).getId());
+            assertEquals(MenuItemId.RECENTLY_ADDED_ALBUM, subMenuItems.get(23).getId());
+            assertEquals(MenuItemId.RECENTLY_ADDED_ALBUM_BY_FOLDER, subMenuItems.get(24).getId());
+            assertEquals(MenuItemId.RECENTLY_TAGGED_ALBUM, subMenuItems.get(25).getId());
+            assertEquals(MenuItemId.RECENTLY_TAGGED_ALBUM_BY_FOLDER, subMenuItems.get(26).getId());
+            assertEquals(MenuItemId.RANDOM_SONG, subMenuItems.get(27).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_ARTIST, subMenuItems.get(28).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_FOLDER_ARTIST, subMenuItems.get(29).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_GENRE, subMenuItems.get(30).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_FOLDER_GENRE, subMenuItems.get(31).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_YEAR, subMenuItems.get(32).getId());
+            assertEquals(MenuItemId.RANDOM_SONG_BY_FOLDER_YEAR, subMenuItems.get(33).getId());
+            assertEquals(MenuItemId.RANDOM_ALBUM, subMenuItems.get(34).getId());
             subMenuItems.forEach(menuItem -> {
                 assertTrue(menuItem.getName().isBlank());
                 boolean enabled = switch (menuItem.getId()) {
-                case MEDIA_FILE, ALBUM_ARTIST, ALBUM_ID3, ALBUM_ID3_BY_GENRE, PODCAST_DEFALT,
-                        PLAYLISTS_DEFALT, RECENTLY_ADDED_ALBUM, RANDOM_SONG ->
+                case MEDIA_FILE,
+                        ALBUM_ARTIST,
+                        ALBUM_ID3,
+                        ALBUM_ID3_BY_GENRE,
+                        ALBUM_ID3_BY_YEAR,
+                        PODCAST_DEFALT,
+                        PLAYLISTS_DEFALT,
+                        RECENTLY_ADDED_ALBUM,
+                        RANDOM_SONG ->
                     true;
                 default -> false;
                 };
@@ -382,17 +417,15 @@ class MenuItemManagerTest {
             return true;
         };
 
-        List<MenuItemData> subMenuItems = menuItemDao.getSubMenuItems(ViewType.UPNP);
-        assertTrue(validateDefaultSubMenuItems.apply(subMenuItems));
-
-        subMenuItems.forEach(menuItem -> {
+        menuItemDao.getSubMenuItems(ViewType.UPNP).forEach(menuItem -> {
             menuItem.setEnabled(!menuItem.isEnabled());
             menuItem.setName("dummy");
             menuItemDao.updateMenuItem(menuItem);
         });
 
+        menuItemManager.resetMenuItem(ViewType.UPNP, MenuItemManager.ResetMode.TOP_MENU);
         menuItemManager.resetMenuItem(ViewType.UPNP, MenuItemManager.ResetMode.SUB_MENU);
-        subMenuItems = menuItemDao.getSubMenuItems(ViewType.UPNP);
+        List<MenuItemData> subMenuItems = menuItemDao.getSubMenuItems(ViewType.UPNP);
         assertTrue(validateDefaultSubMenuItems.apply(subMenuItems));
     }
 
@@ -408,16 +441,16 @@ class MenuItemManagerTest {
         @Test
         void testUnknownTopMenu() {
 
-            assertEquals(8, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
-            assertEquals(8, menuItemManager.countTopMenuItems(ViewType.UPNP));
+            assertEquals(9, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
+            assertEquals(9, menuItemManager.countTopMenuItems(ViewType.UPNP));
 
-            assertEquals(8,
+            assertEquals(9,
                     menuItemDao.getTopMenuItems(ViewType.UPNP, false, 0, Integer.MAX_VALUE).size());
-            assertEquals(8,
+            assertEquals(9,
                     menuItemManager
                         .findTopMenuItems(ViewType.UPNP, false, 0, Integer.MAX_VALUE)
                         .size());
-            assertEquals(8, menuItemManager.getTopMenuItems(ViewType.UPNP).size());
+            assertEquals(9, menuItemManager.getTopMenuItems(ViewType.UPNP).size());
 
             // Add a dummy sub menu
             templateWrapper.update("""
@@ -427,23 +460,23 @@ class MenuItemManagerTest {
                     """, ViewType.UPNP.value(), -1, MenuItemId.ROOT.value(), "dummy", true, 99);
 
             // Menus with unknown IDs are excluded in the Service layer.
-            assertEquals(9, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
-            assertEquals(8, menuItemManager.countTopMenuItems(ViewType.UPNP));
+            assertEquals(10, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
+            assertEquals(9, menuItemManager.countTopMenuItems(ViewType.UPNP));
 
-            assertEquals(9,
+            assertEquals(10,
                     menuItemDao.getTopMenuItems(ViewType.UPNP, false, 0, Integer.MAX_VALUE).size());
-            assertEquals(8,
+            assertEquals(9,
                     menuItemManager
                         .findTopMenuItems(ViewType.UPNP, false, 0, Integer.MAX_VALUE)
                         .size());
-            assertEquals(8, menuItemManager.getTopMenuItems(ViewType.UPNP).size());
+            assertEquals(9, menuItemManager.getTopMenuItems(ViewType.UPNP).size());
 
             templateWrapper.update("""
                     delete from menu_item where id < 0
                     """);
 
-            assertEquals(8, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
-            assertEquals(8,
+            assertEquals(9, menuItemDao.getTopMenuIds(ViewType.UPNP).size());
+            assertEquals(9,
                     menuItemDao.getTopMenuItems(ViewType.UPNP, false, 0, Integer.MAX_VALUE).size());
         }
 
@@ -463,7 +496,7 @@ class MenuItemManagerTest {
                         .size());
 
             int subMenuItemsSize = menuItemDao.getSubMenuItems(ViewType.UPNP).size();
-            assertEquals(28, subMenuItemsSize);
+            assertEquals(35, subMenuItemsSize);
             assertEquals(subMenuItemsSize, menuItemManager.getSubMenuItems(ViewType.UPNP).size());
 
             // Add a dummy sub menu

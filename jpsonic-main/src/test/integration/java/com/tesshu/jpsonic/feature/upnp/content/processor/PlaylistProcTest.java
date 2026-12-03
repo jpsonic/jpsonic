@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
@@ -234,8 +235,8 @@ class PlaylistProcTest {
                     "composer", "reading", "#", "comment");
             UPnPDIDLFactory factory = mock(UPnPDIDLFactory.class);
             proc = new PlaylistProc(settingsFacade, musicFolderProvider, playlistProvider, factory);
-            proc.addChild(content, song);
-            verify(factory, times(1)).toMusicTrack(any(MediaFile.class));
+            proc.addChild(content, "pid", song);
+            verify(factory, times(1)).toMusicTrack(anyString(), any(MediaFile.class));
             assertEquals(1, content.getCount());
             assertEquals(1, content.getItems().size());
             assertEquals(0, content.getContainers().size());

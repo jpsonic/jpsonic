@@ -40,6 +40,7 @@ import java.util.Map;
 import com.tesshu.jpsonic.AbstractNeedsScan;
 import com.tesshu.jpsonic.domain.model.Genre;
 import com.tesshu.jpsonic.domain.model.MediaFile;
+import com.tesshu.jpsonic.domain.model.MenuItem;
 import com.tesshu.jpsonic.domain.provider.master.GenreMasterCriteria;
 import com.tesshu.jpsonic.domain.provider.master.GenreMasterProvider;
 import com.tesshu.jpsonic.domain.provider.resource.MediaFileProvider;
@@ -49,6 +50,7 @@ import com.tesshu.jpsonic.feature.crypt.upnp.UpnpPayloadCodec;
 import com.tesshu.jpsonic.feature.transcoding.TranscodingParametersPlanner;
 import com.tesshu.jpsonic.feature.upnp.content.UPnPDIDLFactory;
 import com.tesshu.jpsonic.infrastructure.collection.util.LegacyMap;
+import com.tesshu.jpsonic.infrastructure.language.I18nSKeys;
 import com.tesshu.jpsonic.infrastructure.settings.SettingsFacade;
 import com.tesshu.jpsonic.infrastructure.settings.SettingsFacadeBuilder;
 import org.junit.jupiter.api.BeforeEach;
@@ -149,8 +151,8 @@ class AudiobookByGenreProcTest {
             SettingsFacade settingsFacade = SettingsFacadeBuilder.create().build();
             proc = new AudiobookByGenreProc(musicFolderProvider, mediaFileProvider,
                     genreMasterProvider, settingsFacade, factory);
-            proc.addChild(content, song);
-            verify(factory, times(1)).toMusicTrack(any(MediaFile.class));
+            proc.addChild(content, "pid", song);
+            verify(factory, times(1)).toMusicTrack(anyString(), any(MediaFile.class));
             assertEquals(1, content.getCount());
             assertEquals(0, content.getContainers().size());
             assertEquals(1, content.getItems().size());
@@ -164,6 +166,12 @@ class AudiobookByGenreProcTest {
             .asList(new com.tesshu.jpsonic.persistence.api.entity.MusicFolder(1,
                     resolveBaseMediaPath("MultiGenre"), "MultiGenre", true, Instant.now(), 1,
                     false));
+        
+        @Autowired
+        private SettingsFacade settingsFacade;
+
+        @Autowired
+        private RootUPnPProc rootUPnPProc;
 
         @Autowired
         private AudiobookByGenreProc audiobookByGenreProc;
@@ -175,7 +183,25 @@ class AudiobookByGenreProcTest {
 
         @BeforeEach
         void setup() {
+            settingsFacade.staging(I18nSKeys.localeLanguage, "en");
+            settingsFacade.staging(I18nSKeys.localeCountry, "");
+            settingsFacade.staging(I18nSKeys.localeVariant, "");
+            settingsFacade.commitAll();
             populateDatabaseOnlyOnce();
+        }
+
+        @Test
+        void testRootUPnPProc() {
+            List<MenuItem> menuItems = rootUPnPProc.getDirectChildren(0, Integer.MAX_VALUE);
+            assertEquals("Folder", menuItems.get(0).name());
+            assertEquals("Album Artist", menuItems.get(1).name());
+            assertEquals("Album", menuItems.get(2).name());
+            assertEquals("Genre", menuItems.get(3).name());
+            assertEquals("Year", menuItems.get(4).name());
+            assertEquals("Podcast", menuItems.get(5).name());
+            assertEquals("Playlists", menuItems.get(6).name());
+            assertEquals("Recently", menuItems.get(7).name());
+            assertEquals("Shuffle", menuItems.get(8).name());
         }
 
         @Test
