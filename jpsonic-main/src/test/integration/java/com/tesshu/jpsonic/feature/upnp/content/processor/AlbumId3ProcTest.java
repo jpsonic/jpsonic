@@ -199,7 +199,7 @@ class AlbumId3ProcTest extends AbstractNeedsScan {
         proc
             .getChildren(album, 0, Integer.MAX_VALUE)
             .stream()
-            .forEach(song -> proc.addChild(content, song));
+            .forEach(song -> proc.addChild(content, "pid", song));
         assertEquals(31, content.getItems().size());
     }
 

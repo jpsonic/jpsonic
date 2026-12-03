@@ -147,7 +147,7 @@ class RandomSongByFolderArtistProcTest {
 
             DIDLContent content = new DIDLContent();
             assertEquals(0, content.getContainers().size());
-            proc.addChild(content, artistOrSong);
+            proc.addChild(content, "pid", artistOrSong);
             assertEquals(1, content.getContainers().size());
 
             content = new DIDLContent();
@@ -179,7 +179,7 @@ class RandomSongByFolderArtistProcTest {
                     artistProvider, folderOrArtistProc, settingsFacade, factory);
 
             assertEquals(0, content.getItems().size());
-            proc.addChild(content, artistOrSong);
+            proc.addChild(content, "pid", artistOrSong);
             assertEquals(1, content.getItems().size());
         }
     }

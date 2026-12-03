@@ -67,6 +67,9 @@
         <!-- The log library is no longer scheduled to be changed. -->
         <exclude name="GuardLogStatement"/>
 
+        <!-- Prefer concise tests over mechanically splitting every control-flow path. -->
+        <exclude name="ControlFlowInTest" />
+
     </rule>
 
     <rule ref="category/java/codestyle.xml/TooManyStaticImports">

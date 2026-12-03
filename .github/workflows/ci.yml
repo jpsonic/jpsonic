@@ -131,13 +131,13 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: mvn -DnvdApiKey=${{ env.NVD_API_KEY }} -DnvdApiDelay=3000 -DnvdMaxRetryCount=10 -DfailIfNoTests=false -Djpsonic-transcodePath="${{ steps.ffmpeg.outputs.ffmpeg-path }}" -Prelease21 clean verify -B -Ptomcat-embed -Punit-test
   ##########################################################################
-  verify-Java26:
+  verify-Java27:
     needs: pre_job
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     name: JDK${{ matrix.java }} on ubuntu-latest
     strategy:
       matrix:
-        java: [ 26 ]
+        java: [ 27 ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -209,11 +209,11 @@ jobs:
   ##########################################################################
   ship-war:
     if: "(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/docker') && github.event_name != 'schedule'"
-    needs: [ verify-Java21, verify-Java26 ]
+    needs: [ verify-Java21, verify-Java27 ]
     name: Package with JDK ${{ matrix.java }} on ubuntu
     strategy:
       matrix:
-        java: [ 21, 24, 25, 26 ]
+        java: [ 21, 24, 25, 26, 27 ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -309,7 +309,7 @@ jobs:
       - name: Organize, Rename and Fix Signatures
         run: |
           mkdir -p upload
-          for jdk in 21 24 25 26; do
+          for jdk in 21 24 25 26 27; do
             SRC_DIR=$(find all-assets -name "*jdk${jdk}-*" -type d | head -n 1)
             if [ -n "$SRC_DIR" ]; then
               echo "Collecting JDK $jdk assets from $SRC_DIR..."
@@ -351,7 +351,7 @@ jobs:
       - name: Download package
         uses: actions/download-artifact@v8
         with:
-          name: jpsonic-jetty-embedded-for-jdk26-${{ steps.date.outputs.current }}
+          name: jpsonic-jetty-embedded-for-jdk27-${{ steps.date.outputs.current }}
       - name: Prepare Maven m2-Cache And Settings
         uses:
           ./.github/actions/maven-prepare
@@ -370,7 +370,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/alpine
-            sed -i -e "s/26-jdk-alpine/26-jre-alpine/g" Dockerfile
+            sed -i -e "s/27-jdk-alpine/27-jre-alpine/g" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=${{ env.DOCKER_TAG }} package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -387,7 +387,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/alpine
-            sed -i -e "s/26-jdk-alpine/26-jre-alpine/g" Dockerfile
+            sed -i -e "s/27-jdk-alpine/27-jre-alpine/g" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -398,7 +398,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+\.(alpha|beta)\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/alpine
-            sed -i -e "s/26-jdk-alpine/26-jre-alpine/g" Dockerfile
+            sed -i -e "s/27-jdk-alpine/27-jre-alpine/g" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -434,7 +434,7 @@ jobs:
       - name: Download package
         uses: actions/download-artifact@v8
         with:
-          name: jpsonic-jetty-embedded-for-jdk24-${{ steps.date.outputs.current }}
+          name: jpsonic-jetty-embedded-for-jdk25-${{ steps.date.outputs.current }}
       - name: Prepare Maven m2-Cache And Settings
         uses:
           ./.github/actions/maven-prepare
@@ -453,7 +453,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=${{ env.DOCKER_TAG }}-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -470,7 +470,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -481,7 +481,7 @@ jobs:
         run: |
           if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+\.(alpha|beta)\.[0-9]+\.[0-9]+$ ]]; then
             cd install/docker/ubi9
-            sed -i -e "s/24-jdk-ubi9-minimal/24-jre-ubi9-minimal/g" Dockerfile
+            sed -i -e "s|ubi9/openjdk-25:|ubi9/openjdk-25-runtime:|" Dockerfile
             sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
             mvn -DdockerTag=latest-ubi9 package
             docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
@@ -578,9 +578,92 @@ jobs:
           docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
           docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:ea-noble .
   ##########################################################################
+  ship-docker-image-resolute:
+    name: Docker(resolute-amd,arm)
+    needs: ship-war
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_PASS }}
+      - name: Get current date
+        id: date
+        run: echo "current=$(date +'%Y%m%d')" >> $GITHUB_OUTPUT
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: jpsonic-jetty-embedded-for-jdk27-${{ steps.date.outputs.current }}
+      - name: Prepare Maven m2-Cache And Settings
+        uses:
+          ./.github/actions/maven-prepare
+        with:
+          gh_user: ${{ github.actor }}
+          gh_pat: ${{ secrets.JPSONIC_PACKAGE_TOKEN }}
+      - name: Create Tag
+        run: |
+          echo "DOCKER_TAG=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
+      - name: Copy artifact
+        run: |
+          mkdir -p install/docker/resolute/target/dependency
+          mv jpsonic.war install/docker/resolute/target/dependency
+      - name: Release with Version Tag
+        if: "(github.ref == 'refs/heads/main')"
+        run: |
+          if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            cd install/docker/resolute
+            sed -i -e "s/27-jdk-resolute/27-jre-resolute/g" Dockerfile
+            sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
+            mvn -DdockerTag=${{ env.DOCKER_TAG }}-resolute package
+            docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+            docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:${{ env.DOCKER_TAG }}-resolute .
+            mvn -DdockerTag=${DOCKER_TAG%.*}-resolute package
+            docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+            docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:${DOCKER_TAG%.*}-resolute .
+            mvn -DdockerTag=${DOCKER_TAG%.*.*}-resolute package
+            docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+            docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:${DOCKER_TAG%.*.*}-resolute .
+          fi
+      - name: Release with Latest Tag
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            cd install/docker/resolute
+            sed -i -e "s/27-jdk-resolute/27-jre-resolute/g" Dockerfile
+            sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
+            mvn -DdockerTag=latest-resolute package
+            docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+            docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:latest-resolute .
+          fi
+      - name: Release with Alpha/Beta Tag
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if [[ ${{ env.DOCKER_TAG }} =~ ^[0-9]+\.[0-9]+\.[0-9]+\.(alpha|beta)\.[0-9]+\.[0-9]+$ ]]; then
+            cd install/docker/resolute
+            sed -i -e "s/27-jdk-resolute/27-jre-resolute/g" Dockerfile
+            sed -i -e "s/EXPOSE 3333/#EXPOSE 3333/g" Dockerfile
+            mvn -DdockerTag=latest-resolute package
+            docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+            docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:${{ env.DOCKER_TAG }}-resolute .
+          fi
+      - name: Release with Early-Access Tag
+        if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/docker'
+        run: |
+          cd install/docker/resolute
+          mvn -DdockerTag=ea-resolute package
+          docker import target/docker/jpsonic/jpsonic/tmp/docker-build.tar
+          docker buildx build --push --platform linux/amd64,linux/arm64/v8 -t jpsonic/jpsonic:ea-resolute .
+  ##########################################################################
   run-docker4latest:
     name: Run ${{ matrix.tag }}
-    needs: [ ship-docker-image, ship-docker-image-ubi9, ship-docker-image-noble ]
+    needs: [ ship-docker-image, ship-docker-image-ubi9, ship-docker-image-noble, ship-docker-image-resolute ]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     strategy:
@@ -610,12 +693,12 @@ jobs:
   ##########################################################################
   run-docker4ea:
     name: Run ${{ matrix.tag }}
-    needs: [ ship-docker-image, ship-docker-image-ubi9, ship-docker-image-noble ]
+    needs: [ ship-docker-image, ship-docker-image-ubi9, ship-docker-image-noble, ship-docker-image-resolute ]
     if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/docker'
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        tag: [ ea, ea-ubi9, ea-noble ]
+        tag: [ ea, ea-ubi9, ea-noble, ea-resolute ]
     steps:
       - uses: actions/checkout@v6
       - uses: docker/setup-qemu-action@v4

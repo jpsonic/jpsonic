@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -151,8 +152,8 @@ class SongByGenreProcTest {
             factory = mock(UPnPDIDLFactory.class);
             proc = new SongByGenreProc(musicFolderProvider, mediaFileProvider, genreMasterProvider,
                     settingsFacade, factory);
-            proc.addChild(content, song);
-            verify(factory, times(1)).toMusicTrack(any(MediaFile.class));
+            proc.addChild(content, "pid", song);
+            verify(factory, times(1)).toMusicTrack(anyString(), any(MediaFile.class));
             assertEquals(1, content.getCount());
             assertEquals(0, content.getContainers().size());
             assertEquals(1, content.getItems().size());

@@ -227,7 +227,7 @@ class IndexId3ProcTest extends AbstractNeedsScan {
         proc
             .getChildren(index, 0, Integer.MAX_VALUE)
             .stream()
-            .forEach(artist -> proc.addChild(content, artist));
+            .forEach(artist -> proc.addChild(content, "pid", artist));
         assertEquals(3, content.getContainers().size());
     }
 }

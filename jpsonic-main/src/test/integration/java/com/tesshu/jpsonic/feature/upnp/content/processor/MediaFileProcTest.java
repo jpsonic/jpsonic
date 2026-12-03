@@ -121,7 +121,7 @@ class MediaFileProcTest {
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             proc.createContainer(entity4);
-            verify(factory, times(1)).toAlbum(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toAlbum(any(ProcId.class), any(MediaFile.class), anyInt());
 
             clearInvocations(factory);
             MediaFile entity5 = new MediaFile(1, "pathString", 0, "format", "DIRECTORY", 256, 60,
@@ -130,14 +130,14 @@ class MediaFileProcTest {
             proc.createContainer(entity5);
             verify(factory, never())
                 .toMusicFolder(any(ProcId.class), any(MediaFile.class), anyInt());
-            verify(factory, times(1)).toArtist(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toArtist(any(ProcId.class), any(MediaFile.class), anyInt());
 
             clearInvocations(factory);
             MediaFile entity6 = new MediaFile(1, "pathString", 0, "format", "DIRECTORY", 256, 60,
                     9999, "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             proc.createContainer(entity6);
-            verify(factory, times(1)).toArtist(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toArtist(any(ProcId.class), any(MediaFile.class), anyInt());
         }
 
         @Test
@@ -256,7 +256,7 @@ class MediaFileProcTest {
             MediaFile song = new MediaFile(1, "pathString", 0, "format", "MUSIC", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
-            proc.addChild(parent, song);
+            proc.addChild(parent, "pid", song);
             assertEquals(1, parent.getItems().size());
             assertEquals(0, parent.getContainers().size());
 
@@ -264,7 +264,7 @@ class MediaFileProcTest {
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
             assertEquals(0, proc.getChildren(album, 0, 0).size());
-            proc.addChild(parent, album);
+            proc.addChild(parent, "pid", album);
             assertEquals(1, parent.getItems().size());
             assertEquals(1, parent.getContainers().size());
         }

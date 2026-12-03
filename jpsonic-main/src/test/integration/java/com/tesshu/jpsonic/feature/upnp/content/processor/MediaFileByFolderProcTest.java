@@ -126,7 +126,7 @@ class MediaFileByFolderProcTest {
                 .createContainer(new MediaFile(1, "pathString", 0, "format", "ALBUM", 256, 60, 9999,
                         "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                         "composer", "reading", "#", "comment"));
-            verify(factory, times(1)).toAlbum(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toAlbum(any(ProcId.class), any(MediaFile.class), anyInt());
 
             clearInvocations(factory);
             proc
@@ -141,7 +141,7 @@ class MediaFileByFolderProcTest {
                 .createContainer(new MediaFile(1, "pathString", 0, "format", "DIRECTORY", 256, 60,
                         9999, "artist", "album", "title", "albumArtist", 0, "genre", 2026,
                         "thumbUri", "composer", "reading", "#", "comment"));
-            verify(factory, times(1)).toArtist(any(MediaFile.class), anyInt());
+            verify(factory, times(1)).toArtist(any(ProcId.class), any(MediaFile.class), anyInt());
         }
 
         @Test
@@ -327,14 +327,14 @@ class MediaFileByFolderProcTest {
             MediaFile song = new MediaFile(1, "/file", 0, "format", "MUSIC", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
-            proc.addChild(parent, song);
+            proc.addChild(parent, "pid", song);
             assertEquals(1, parent.getItems().size());
             assertEquals(0, parent.getContainers().size());
 
             MediaFile album = new MediaFile(1, "/file", 0, "format", "ALBUM", 256, 60, 9999,
                     "artist", "album", "title", "albumArtist", 0, "genre", 2026, "thumbUri",
                     "composer", "reading", "#", "comment");
-            proc.addChild(parent, album);
+            proc.addChild(parent, "pid", album);
             assertEquals(1, parent.getItems().size());
             assertEquals(1, parent.getContainers().size());
         }

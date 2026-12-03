@@ -191,7 +191,7 @@ class RandomSongByArtistProcTest {
                 .build();
             init();
 
-            proc.addChild(content, song);
+            proc.addChild(content, "pid", song);
             assertEquals(1, content.getItems().size());
         }
     }
