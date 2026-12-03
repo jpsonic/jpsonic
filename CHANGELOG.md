@@ -3,9 +3,28 @@
 # jpsonic/jpsonic
 # -->
 
+## v115.2.0
 
+### 🐛 Bug Fixes & Improvements
 
-## v115.1.0
+ - Fix playlist viewing and editing issue caused by missing DWR update ([#2910](https://github.com/tesshucom/jpsonic/issues/2910))
+ - Fix UPnP Music Folder Cache Invalidation([#2931](https://github.com/tesshucom/jpsonic/issues/2931))
+ - Fix UPnP-Menu ([#2948](https://github.com/tesshucom/jpsonic/issues/2948))
+
+### 📡 UPnP / DLNA / Networking
+
+- Added Year-based browsing to UPnP menus ([#2935](https://github.com/tesshucom/jpsonic/issues/2935), [#2937](https://github.com/tesshucom/jpsonic/issues/2937), [#2942](https://github.com/tesshucom/jpsonic/issues/2942))
+- Improved UPnP compatibility with Kodi([#2947](https://github.com/tesshucom/jpsonic/issues/2947))
+- Added optional local network protection for the UPnP streaming port ([#2945](https://github.com/tesshucom/jpsonic/issues/2945))
+
+### 🛠️ Internal Architecture & Refactoring
+
+- Bump Java from 26 to 27 ([#2941](https://github.com/tesshucom/jpsonic/issues/2941), [#2953](https://github.com/tesshucom/jpsonic/issues/2953))
+- Modularized UPnP components and reorganized packages ([#2906](https://github.com/tesshucom/jpsonic/issues/2906), [#2909](https://github.com/tesshucom/jpsonic/issues/2909), [#2912](https://github.com/tesshucom/jpsonic/issues/2912))
+- Organize Suppressed Legacy Features ([#2914](https://github.com/tesshucom/jpsonic/issues/2914))
+
+<details>
+<summary>v115.1.0</summary>
 
 Release Notes Companion for v115.1 ([#2892](https://github.com/tesshucom/jpsonic/issues/2902))
 
@@ -32,6 +51,7 @@ Release Notes Companion for v115.1 ([#2892](https://github.com/tesshucom/jpsonic
  - v115.0.2 : [#2886](https://github.com/tesshucom/jpsonic/issues/2886)
  - v115.0.1 : [#2877](https://github.com/tesshucom/jpsonic/issues/2877)
 
+</details>
 <details>
 <summary>v115.0.0</summary>
 
